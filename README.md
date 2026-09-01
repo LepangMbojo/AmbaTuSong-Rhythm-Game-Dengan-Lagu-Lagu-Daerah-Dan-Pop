@@ -38,3 +38,9 @@ Rhythm Game "Ambatusong" adalah sebuah game ritme (rhythm game) 2D yang dikemban
 - Multiplier score: 1 + (combo / 100)
 
 - Score = Base Score × Multiplier
+
+ini run
+javac -d bin -cp "lib/*" src/*.java
+
+ini compile
+java -cp "bin;lib/*" Main
