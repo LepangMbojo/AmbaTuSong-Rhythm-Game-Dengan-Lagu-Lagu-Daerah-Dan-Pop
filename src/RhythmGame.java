@@ -1,3 +1,6 @@
+package src;
+
+
 import com.google.gson.Gson;
 import javax.sound.sampled.*;
 import javax.swing.*;
@@ -13,6 +16,7 @@ public class RhythmGame extends JPanel implements Runnable {
     
     private final int WIDTH = 1000, HEIGHT = 600, NOTE_WIDTH = 60, HIT_Y = HEIGHT - 90;
     private final Color[] LANE_COLORS = { Color.RED, Color.CYAN, Color.GREEN, Color.YELLOW, Color.MAGENTA };
+    private final String[] KEY_LABELS = { "S", "D", "J", "K", "L" };
     
     private GameEngine engine;
     private InputController input;
@@ -407,10 +411,8 @@ public class RhythmGame extends JPanel implements Runnable {
                 clip.stop();
             }
             
-            // 2. Bersihkan buffer data yang mungkin tersisa
             clip.flush();
             
-            // 3. Tutup jalur audio 
             clip.close();
             
         }
@@ -462,7 +464,6 @@ public class RhythmGame extends JPanel implements Runnable {
                 boolean isFirstPress = !keysHeld[lane];
                 keysHeld[lane] = true;
                 
-                // Kirim status isFirstPress ke engine
                 engine.handlePress(lane, isFirstPress); 
             } 
         }
@@ -477,8 +478,8 @@ public class RhythmGame extends JPanel implements Runnable {
         }
 
         @Override
-        public void keyTyped(KeyEvent e) {
-        }
+    public void keyTyped(KeyEvent e) {
+    }
 
         public boolean isLanePressed(int lane) {
             return lane >= 0 && lane < keysHeld.length && keysHeld[lane];
@@ -513,7 +514,7 @@ public class RhythmGame extends JPanel implements Runnable {
             for (NoteJSON n : bm.notes)
                 if ("hold".equalsIgnoreCase(n.type)) notes.add(new HoldNote(n.lane, n.time, n.length));
                 else notes.add(new TapNote(n.lane, n.time));
-            // GANTI BAGIAN LOAD BACKGROUND DENGAN INI:
+           
             if (bm.background != null && !bm.background.isEmpty()) {
                 File bgFile = new File(jf.getParent(), bm.background);
                 if (bgFile.exists()) {
@@ -536,7 +537,7 @@ public void update() {
 
     double currentTime = getAudioTime();
 
-    if (!audio.isPlaying() && currentTime > 2.0) { 
+    if (!audio.isPlaying()) { 
         running = false; 
         
         if (audio != null) {
@@ -661,26 +662,56 @@ public void update() {
 
         
         private void drawLanes(Graphics2D g) {
-            int lanes = engine.getLanes();
-            int startX = (WIDTH - (lanes * NOTE_WIDTH)) / 2;
-            g.setColor(Color.WHITE);
-            g.setStroke(new BasicStroke(3));
-            g.drawLine(startX, HIT_Y, startX + lanes * NOTE_WIDTH, HIT_Y);
+        int lanes = engine.getLanes();
+        int startX = (WIDTH - (lanes * NOTE_WIDTH)) / 2;
 
-            for (int i = 0; i < lanes; i++) {
-                int x = startX + i * NOTE_WIDTH;
-                g.setColor(new Color(30, 30, 30, 100));
+        // Garis hit bar
+        g.setColor(Color.WHITE);
+        g.setStroke(new BasicStroke(3));
+        g.drawLine(startX, HIT_Y, startX + lanes * NOTE_WIDTH, HIT_Y);
+
+        for (int i = 0; i < lanes; i++) {
+            int x = startX + i * NOTE_WIDTH;
+
+            // Background lane
+            g.setColor(new Color(30, 30, 30, 100));
+            g.fillRect(x, 0, NOTE_WIDTH, HEIGHT);
+            g.setColor(Color.GRAY);
+            g.drawRect(x, 0, NOTE_WIDTH, HEIGHT);
+
+            // Efek jika lane ditekan
+            if (input != null && input.isLanePressed(i)) {
+                g.setColor(new Color(255, 255, 255, 50));
                 g.fillRect(x, 0, NOTE_WIDTH, HEIGHT);
-                g.setColor(Color.GRAY);
-                g.drawRect(x, 0, NOTE_WIDTH, HEIGHT);
-                if (input != null && input.isLanePressed(i)) {
-                    g.setColor(new Color(255, 255, 255, 50));
-                    g.fillRect(x, 0, NOTE_WIDTH, HEIGHT);
-                    g.setColor(LANE_COLORS[i % LANE_COLORS.length]);
-                    g.fillOval(x + 5, HIT_Y - 10, NOTE_WIDTH - 10, 20);
-                }
+                g.setColor(LANE_COLORS[i % LANE_COLORS.length]);
+                g.fillOval(x + 5, HIT_Y - 10, NOTE_WIDTH - 10, 20);
             }
+
+            // ===========================
+            // Gambar tombol S / D / J / K / L
+            // ===========================
+            String label = (i < KEY_LABELS.length) ? KEY_LABELS[i] : "?";
+
+            int keyBoxWidth = NOTE_WIDTH - 20;
+            int keyBoxHeight = 30;
+            int keyBoxX = x + (NOTE_WIDTH - keyBoxWidth) / 2;
+            int keyBoxY = HIT_Y + 15; 
+
+
+        
+            Font oldFont = g.getFont();
+            g.setFont(new Font("Arial", Font.BOLD, 18));
+            FontMetrics fm = g.getFontMetrics();
+            int textW = fm.stringWidth(label);
+            int textH = fm.getAscent();
+            int textX = keyBoxX + (keyBoxWidth - textW) / 2;
+            int textY = keyBoxY + (keyBoxHeight + textH) / 2 - 4;
+
+            g.drawString(label, textX, textY);
+            g.setFont(oldFont);
         }
+}
+
 
         private void drawNotes(Graphics2D g) {
             double currentTime = engine.getAudioTime();

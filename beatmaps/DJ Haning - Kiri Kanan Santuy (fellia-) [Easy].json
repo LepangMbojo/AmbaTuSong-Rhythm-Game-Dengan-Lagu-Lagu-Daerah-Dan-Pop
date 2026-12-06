@@ -4,7 +4,7 @@
   "background": "warteg.jpg",
   "lanes": 4,
   "approachTime": 1.0,
-  "keymap": ["D","F","J","K"],
+  "keymap": ["D","F","J","K","L"],
   "laneColors": ["#C83C3C","#3CC83C","#3C6CC8","#C89E3C"],
   "notes": [
     {

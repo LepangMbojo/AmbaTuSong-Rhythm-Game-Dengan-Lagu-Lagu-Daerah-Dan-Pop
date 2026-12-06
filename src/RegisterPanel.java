@@ -1,3 +1,5 @@
+package src;
+
 import java.awt.*;
 import java.sql.*;
 import javax.swing.*;
@@ -14,7 +16,7 @@ public class RegisterPanel extends JPanel {
         setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
 
-            backgroundImage = new ImageIcon("beatmaps/MainAmba.png").getImage(); 
+        backgroundImage = new ImageIcon("beatmaps/MainAmba.png").getImage();
         gbc.insets = new Insets(10, 10, 10, 10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
@@ -22,14 +24,17 @@ public class RegisterPanel extends JPanel {
         JLabel title = new JLabel("REGISTER", SwingConstants.CENTER);
         title.setFont(new Font("Poppins", Font.BOLD, 40));
         title.setForeground(Color.ORANGE);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
         add(title, gbc);
 
         // INPUTS
         JLabel userLabel = new JLabel("Username:");
         userLabel.setFont(new Font("Arial", Font.BOLD, 16));
         userLabel.setForeground(Color.WHITE);
-        gbc.gridy = 1; gbc.gridwidth = 1;
+        gbc.gridy = 1;
+        gbc.gridwidth = 1;
         add(userLabel, gbc);
 
         usernameField = new JTextField(15);
@@ -40,7 +45,8 @@ public class RegisterPanel extends JPanel {
         JLabel passLabel = new JLabel("Password:");
         passLabel.setFont(new Font("Arial", Font.BOLD, 16));
         passLabel.setForeground(Color.WHITE);
-        gbc.gridx = 0; gbc.gridy = 2;
+        gbc.gridx = 0;
+        gbc.gridy = 2;
         add(passLabel, gbc);
 
         passwordField = new JPasswordField(15);
@@ -63,7 +69,10 @@ public class RegisterPanel extends JPanel {
         btnPanel.add(registerBtn);
         btnPanel.add(backBtn);
 
-        gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2; gbc.insets = new Insets(30, 10, 10, 10);
+        gbc.gridx = 0;
+        gbc.gridy = 3;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(30, 10, 10, 10);
         add(btnPanel, gbc);
     }
 
@@ -95,13 +104,12 @@ public class RegisterPanel extends JPanel {
         }
 
         try (Connection c = KoneksiDatabase.getConnection();
-             PreparedStatement ps = c.prepareStatement("INSERT INTO users(username, password) VALUES(?, ?)")) {
+                PreparedStatement ps = c.prepareStatement("INSERT INTO users(username, password) VALUES(?, ?)")) {
 
-            ps.setString(1, user);
+            ps.setString(1, user);  
             ps.setString(2, pass);
             ps.executeUpdate();
 
-            
         } catch (SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(this, "Gagal Daftar: " + ex.getMessage());
